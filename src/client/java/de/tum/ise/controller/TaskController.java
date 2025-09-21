@@ -1,96 +1,41 @@
 package de.tum.ise.controller;
 
 import de.tum.ise.model.Task;
-import javafx.application.Platform;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
-import org.springframework.web.reactive.function.client.WebClient;
+
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.Consumer;
 
 public class TaskController {
 
-    private final WebClient webClient = WebClient.builder()
-            .baseUrl("http://localhost:8080")
-            .build();
+    // TODO 2.1: Add attributes for the WebClient and a local list of tasks.
+    // Then, implement the constructor to initialize them.
 
-    private final List<Task> tasks = new ArrayList<>();
-
-    public List<Task> getLocalTasks() {
-        return tasks;
+    public TaskController() {
+        // TODO: 2.1
     }
 
-    // GET /tasks
-    public void getAllTasks(Consumer<List<Task>> onUpdated) {
-        webClient.get()
-                .uri("/tasks")
-                .retrieve()
-                .bodyToFlux(Task.class)
-                .collectList()
-                .onErrorResume(err -> Mono.just(List.of()))
-                .subscribe(fetched -> {
-                    Platform.runLater(() -> {
-                        tasks.clear();
-                        tasks.addAll(fetched);
-                        onUpdated.accept(new ArrayList<>(tasks));
-                    });
-                });
+    public void getAllTasks(Consumer<List<Task>> tasksConsumer) {
+        // TODO 2.1: Make a GET request to /tasks.
+        // On success, clear the local list, add all received tasks, and call the consumer.
     }
 
-    // POST /tasks
-    public void createTask(Task newTask, Consumer<List<Task>> onUpdated) {
-        webClient.post()
-                .uri("/tasks")
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(newTask)
-                .retrieve()
-                .bodyToMono(Task.class)
-                .onErrorResume(err -> Mono.empty())
-                .subscribe(created -> {
-                    if (created != null) {
-                        Platform.runLater(() -> {
-                            tasks.add(created);
-                            onUpdated.accept(new ArrayList<>(tasks));
-                        });
-                    }
-                });
+    public void createTask(Task task, Consumer<List<Task>> tasksConsumer) {
+        // TODO 2.2: Make a POST request to /tasks with the new task in the body.
+        // On success, add the returned task (with its new ID) to the local list and call the consumer.
     }
 
-    // PUT /tasks/{taskId}
-    public void updateTask(UUID taskId, Task updatedTask, Consumer<List<Task>> onUpdated) {
-        webClient.put()
-                .uri("/tasks/{id}", taskId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(updatedTask)
-                .retrieve()
-                .bodyToMono(Task.class)
-                .onErrorResume(err -> Mono.empty())
-                .subscribe(saved -> {
-                    if (saved != null) {
-                        Platform.runLater(() -> {
-                            tasks.removeIf(t -> t.getId().equals(taskId));
-                            tasks.add(saved);
-                            onUpdated.accept(new ArrayList<>(tasks));
-                        });
-                    }
-                });
+    public void updateTask(Task task, Consumer<List<Task>> tasksConsumer) {
+        // TODO 2.3: Make a PUT request to /tasks/{taskId} with the updated task in the body.
+        // On success, replace the old task in the local list with the updated one and call the consumer.
     }
 
-    // DELETE /tasks/{taskId}
-    public void deleteTask(UUID taskId, Consumer<List<Task>> onUpdated) {
-        webClient.delete()
-                .uri("/tasks/{id}", taskId)
-                .retrieve()
-                .bodyToMono(Void.class)
-                .onErrorResume(err -> Mono.empty())
-                .subscribe(v -> Platform.runLater(() -> {
-                    tasks.removeIf(t -> t.getId().equals(taskId));
-                    onUpdated.accept(new ArrayList<>(tasks));
-                }));
+    public void deleteTask(Task task, Consumer<List<Task>> tasksConsumer) {
+        // TODO 2.4: Make a DELETE request to /tasks/{taskId}.
+        // On success, remove the task from the local list and call the consumer.
     }
 }
