@@ -15,6 +15,7 @@ public class TaskService {
 
     public List<Task> getAllTasks() {
         // TODO 1.2: Return a copy of the tasks list to prevent modification from outside.
+
         return null;
     }
 
@@ -27,6 +28,12 @@ public class TaskService {
         // TODO 1.1: Implement the logic to save a task.
         // If the task's ID is null, it's a new task. Generate a new UUID, set it, and add the task to the list.
         // If the task's ID is not null, it's an update. Find the existing task and update its properties.
+        if(task.getId() == null){
+            task.setId(UUID.randomUUID());
+            tasks.add(task);
+        }
+
+
         return null;
     }
 
