@@ -29,6 +29,7 @@ public class TaskResource {
         Task saved = taskService.saveTask(task);
         return ResponseEntity
                 .created(URI.create("/tasks/" + saved.getId()))
+
                 .body(saved);
     }
 
