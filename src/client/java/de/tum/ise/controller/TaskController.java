@@ -34,6 +34,7 @@ public class TaskController {
         // On success, replace the old task in the local list with the updated one and call the consumer.
     }
 
+
     public void deleteTask(Task task, Consumer<List<Task>> tasksConsumer) {
         // TODO 2.4: Make a DELETE request to /tasks/{taskId}.
         // On success, remove the task from the local list and call the consumer.
