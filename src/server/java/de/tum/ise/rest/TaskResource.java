@@ -2,9 +2,11 @@ package de.tum.ise.rest;
 
 import de.tum.ise.model.Task;
 import de.tum.ise.service.TaskService;
+import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -23,36 +25,38 @@ public class TaskResource {
 
     // TODO 1.1: POST /tasks: Create a new task.
     @PostMapping
-    public ResponseEntity<Task> createTask(Task task) {
-        if(task.getId() == null) {
+    public ResponseEntity<Task> createTask(@RequestBody Task task) {
+        if (task == null) {
             return ResponseEntity.badRequest().build();
         }
         else {
             return ResponseEntity.ok(taskService.saveTask(task));
         }
     }
+
     // TODO 1.1: GET /tasks: Get all tasks.
     @GetMapping
-    public ResponseEntity<Iterable<Task>> getAllTasks() {
+    public ResponseEntity<List<Task>> getAllTasks() {
         return ResponseEntity.ok(taskService.getAllTasks());
     }
-
     // TODO 1.1: GET /tasks/{taskId}: Get a single task by its ID.
     @GetMapping("/{taskId}")
-    public ResponseEntity<Task> getTaskById(UUID taskId) {
+    public ResponseEntity<Task> getTaskById(@PathVariable UUID taskId) {
+//        return ResponseEntity.ok()
         return taskService.findTaskById(taskId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.badRequest().build());
     }
+
     // TODO 1.3: PUT /tasks/{taskId}: Update an existing task.
     @PutMapping("/{taskId}")
     public ResponseEntity<Task> updateTask(@PathVariable UUID taskId, @RequestBody Task task) {
-        if(!taskId.equals(task.getId())) {
+        if (!task.getId().equals(taskId)) {
             return ResponseEntity.badRequest().build();
         }
         else {
             Task updatedTask = taskService.saveTask(task);
-            if(updatedTask == null) {
+            if (updatedTask != null) {
                 return ResponseEntity.ok(updatedTask);
             }
             else {
