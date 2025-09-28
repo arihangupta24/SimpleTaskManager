@@ -25,7 +25,6 @@ public class TaskResource {
     @PostMapping
     public ResponseEntity<Task> createTask(Task task) {
         if(task.getId() == null) {
-            taskService.saveTask(task);
             return ResponseEntity.badRequest().build();
         }
         else {
@@ -43,7 +42,7 @@ public class TaskResource {
     public ResponseEntity<Task> getTaskById(UUID taskId) {
         return taskService.findTaskById(taskId)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElse(ResponseEntity.badRequest().build());
     }
     // TODO 1.3: PUT /tasks/{taskId}: Update an existing task.
     @PutMapping("/{taskId}")
