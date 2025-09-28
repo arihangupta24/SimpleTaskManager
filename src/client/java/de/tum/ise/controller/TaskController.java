@@ -22,6 +22,7 @@ public class TaskController {
     public void getAllTasks(Consumer<List<Task>> tasksConsumer) {
         // TODO 2.1: Make a GET request to /tasks.
         // On success, clear the local list, add all received tasks, and call the consumer.
+
     }
 
     public void createTask(Task task, Consumer<List<Task>> tasksConsumer) {
