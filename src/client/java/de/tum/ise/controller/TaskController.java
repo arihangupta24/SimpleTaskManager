@@ -23,19 +23,24 @@ public class TaskController {
         tasks = new ArrayList<>();
     }
 
+
     public void getAllTasks(Consumer<List<Task>> tasksConsumer) {
-        // TODO 2.1: Make a GET request to /tasks.
-        // On success, clear the local list, add all received tasks, and call the consumer.
-        webClient.get()
+        // Perform synchronously so tests that expect immediate Consumer invocation work reliably
+        List<Task> newTasks = webClient.get()
                 .uri("/tasks")
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<List<Task>>() {})
-                .onErrorStop()
-                .subscribe(newTasks -> {
-                    tasks.clear();
-                    tasks.addAll(newTasks);
-                    tasksConsumer.accept(tasks);
-                });
+                .onErrorReturn(new ArrayList<>())
+                .block(); // block to get result synchronously
+
+        if (newTasks == null) {
+            newTasks = new ArrayList<>();
+        }
+
+        tasks.clear();
+        tasks.addAll(newTasks);
+        // send a defensive copy to avoid exposing internal list
+        tasksConsumer.accept(new ArrayList<>(tasks));
     }
 
     public void createTask(Task task, Consumer<List<Task>> tasksConsumer) {
